@@ -1,0 +1,86 @@
+﻿@page "/personas"
+@rendermode InteractiveServer
+<h3>Estudiantes</h3>
+
+<EditForm Model="@_newPersona" FormName="frmPersona" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="mb-3">
+        <label for="nombre" class="form-label">Nombre</label>
+        <InputText id="nombre" class="form-control" @bind-Value="_newPersona.Nombre" />
+        <ValidationMessage For="@(() => _newPersona.Nombre)" />
+    </div>
+    <div class="mb-3">
+        <label for="calificacion" class="form-label">Calificación</label>
+        <InputText id="calificacion" class="form-control" @bind-Value="_newPersona.Calificacion" />
+        <ValidationMessage For="@(() => _newPersona.Calificacion)" />
+    </div>
+    <div class="mb-3">
+        <label for="correo" class="form-label">Correo Electrónico</label>
+        <InputText id="correo" class="form-control" @bind-Value="_newPersona.Correo" />
+        <ValidationMessage For="@(() => _newPersona.Correo)" />
+    </div>
+    <button type="submit" class="btn btn-primary">Agregar Persona</button>
+</EditForm>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Calificación</th>
+            <th>Correo</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in _personas)
+        {
+            var persona = p;
+            <tr>
+                <td>@persona.Nombre</td>
+                <td>@persona.Calificacion</td>
+                <td>@persona.Correo</td>
+                <td>
+                    <button class="btn btn-danger btn-sm" title="Eliminar estudiante" aria-label="Eliminar estudiante" @onclick="() => Eliminar(persona)">
+                        🗑️
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private Persona _newPersona = new Persona();
+    private List<Persona> _personas = new List<Persona>();
+
+    protected override void OnInitialized()
+    {
+        // Simulación de datos de personas
+        _personas = new List<Persona>
+        {
+            new Persona { Nombre = "Juan Pérez", Calificacion = "8", Correo = "juan.perez@example.com" },
+            new Persona { Nombre = "María Gómez", Calificacion = "9", Correo = "maria.gomez@example.com" },
+            new Persona { Nombre = "Carlos Rodríguez", Calificacion = "7", Correo = "carlos.rodriguez@example.com" }
+        };
+    }
+
+    private void Guardar()
+    {
+        _personas.Add(new Persona
+        {
+            Nombre = _newPersona.Nombre,
+            Calificacion = _newPersona.Calificacion,
+            Correo = _newPersona.Correo
+        });
+        // Limpiar el formulario
+        _newPersona = new Persona();
+    }
+
+    private void Eliminar(Persona persona)
+    {
+        if (persona == null) return;
+        _personas.Remove(persona);
+        StateHasChanged();
+    }
+}
